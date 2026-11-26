@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica Aleatoria: Validación de Ruta desde coleccion_items</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .barra-estudiante {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.92rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitulo {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .codigo-item {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .titulo-item {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .caja-datos {
+      border-top: 1px solid var(--border);
+      padding-top: 0.6rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .caja-datos strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: #eff6ff;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+
+    .viewer-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .lista-resultados {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .fila-resultado {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .cabecera-fila {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .detalle-reto {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      max-width: 760px;
+    }
+
+    .enunciado-texto {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .motivo-texto {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .campo-ruta {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .campo-ruta:focus {
+      border-color: var(--accent);
+    }
+
+    .estado-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #a7f3d0;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .estado-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #fecaca;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    dialog#dialogo-estudiante {
+      margin: auto;
+      width: min(92vw, 440px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    dialog#dialogo-estudiante::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .form-dialogo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .form-dialogo label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .form-dialogo input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.95rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .form-dialogo input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primario {
+      padding: 0.65rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primario:hover {
+      opacity: 0.94;
+    }
+  </style>
+</head>
+<body>
+  <dialog id="dialogo-estudiante">
+    <form id="form-estudiante" class="form-dialogo" method="dialog">
+      <h2>Registro de Práctica</h2>
+      <p class="subtitulo" style="margin-bottom: 0;">
+        Ingresa tu nombre completo para guardar tu sesión y tus retos asignados en este navegador.
+      </p>
+      <label for="input-nombre-completo">Nombre completo</label>
+      <input
+        type="text"
+        id="input-nombre-completo"
+        placeholder="Ej. Ana María Pérez"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn-primario">Comenzar práctica</button>
+    </form>
+  </dialog>
+
+  <main class="container">
+    <div class="barra-estudiante">
+      <div>
+        <strong>Estudiante:</strong> <span id="nombre-estudiante-visible">Sin registrar</span>
+      </div>
+      <span class="etiqueta" id="estado-sesion">Guardado en localStorage</span>
+    </div>
+
+    <section>
+      <h1 id="titulo-dominio">Cargando colección...</h1>
+      <p id="descripcion-dominio" class="subtitulo"></p>
+      <div id="contenedor-tarjetas" class="grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Viewer del Objeto Actual (<code>resultado</code>)</h2>
+      <div id="visor-objeto" class="viewer-box"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Comprobación de Capturas (Ruta desde <code>coleccion_items</code>)</h2>
+      <ul id="salida-capturas" class="lista-resultados"></ul>
+    </section>
+  </main>
+
+  <script>
+    // Bloqueo de clic derecho, copiar/pegar y atajos de inspección (F12 / DevTools)
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    document.addEventListener("copy", (e) => e.preventDefault());
+    document.addEventListener("cut", (e) => e.preventDefault());
+    document.addEventListener("paste", (e) => e.preventDefault());
+    document.addEventListener("keydown", (e) => {
+      const tecla = e.key.toLowerCase();
+      const esModificador = e.ctrlKey || e.metaKey;
+      const esDevToolsShift = esModificador && e.shiftKey && ["i", "j", "c"].includes(tecla);
+      const esVerFuente = esModificador && tecla === "u";
+      if (e.key === "F12" || esDevToolsShift || esVerFuente) {
+        e.preventDefault();
+      }
+    });
+
+    // Claves de persistencia en localStorage
+    const CLAVE_NOMBRE_ESTUDIANTE = "practica_js_nombre_estudiante";
+    const CLAVE_ASIGNACION_PRACTICA = "practica_js_asignacion_v1";
+
+    // =========================================================================
+    // 3 COLECCIONES POSIBLES (Estilo servidor Python con snake_case)
+    // =========================================================================
+    const catalogosDisponibles = {
+      adopcion_mascotas: {
+        dominio: "adopcion_mascotas",
+        titulo_pantalla: "Adopción de Mascotas",
+        subtitulo_pantalla: "Colección: resultado.coleccion_items",
+        coleccion_items: [
+          {
+            id_registro: "MAS-01",
+            nombre_principal: "Rocky",
+            disponible_ahora: true,
+            ficha_medica: {
+              vacuna_principal: "Antirrábica al día",
+              veterinaria_asignada: "Clínica Norte",
+              control_mensual: "Lunes 10:00"
+            },
+            medidas_generales: {
+              edad_meses: 18,
+              peso_kg: 14
+            }
+          },
+          {
+            id_registro: "MAS-02",
+            nombre_principal: "Luna",
+            disponible_ahora: true,
+            ficha_medica: undefined,
+            medidas_generales: {
+              edad_meses: 8,
+              peso_kg: 4
+            }
+          },
+          {
+            id_registro: "MAS-03",
+            nombre_principal: "Toby",
+            disponible_ahora: false,
+            ficha_medica: {
+              vacuna_principal: "Séxtuple completa",
+              veterinaria_asignada: "Clínica Sur",
+              control_mensual: "Jueves 16:00"
+            },
+            medidas_generales: {
+              edad_meses: 36,
+              peso_kg: 9
+            }
+          }
+        ]
+      },
+
+      tienda_ropa: {
+        dominio: "tienda_ropa",
+        titulo_pantalla: "Tienda de Ropa",
+        subtitulo_pantalla: "Colección: resultado.coleccion_items",
+        coleccion_items: [
+          {
+            id_registro: "ROP-10",
+            nombre_principal: "Chaqueta Denim Clásica",
+            disponible_ahora: true,
+            ficha_proveedor: {
+              taller_origen: "Textil Andina",
+              correo_proveedor: "ventas@textilandina.bo",
+              lote_recepcion: "Mar/Vie 09:00"
+            },
+            especificaciones_prenda: {
+              unidades_stock: 25,
+              precio_bs: 180
+            }
+          },
+          {
+            id_registro: "ROP-11",
+            nombre_principal: "Camiseta Algodón Orgánico",
+            disponible_ahora: true,
+            ficha_proveedor: undefined,
+            especificaciones_prenda: {
+              unidades_stock: 40,
+              precio_bs: 75
+            }
+          },
+          {
+            id_registro: "ROP-12",
+            nombre_principal: "Pantalón Chino Slim",
+            disponible_ahora: false,
+            ficha_proveedor: {
+              taller_origen: "Confecciones Sur",
+              correo_proveedor: "pedidos@confeccionessur.bo",
+              lote_recepcion: "Miércoles 14:00"
+            },
+            especificaciones_prenda: {
+              unidades_stock: 12,
+              precio_bs: 145
+            }
+          }
+        ]
+      },
+
+      biblioteca_libros: {
+        dominio: "biblioteca_libros",
+        titulo_pantalla: "Catálogo de Biblioteca",
+        subtitulo_pantalla: "Colección: resultado.coleccion_items",
+        coleccion_items: [
+          {
+            id_registro: "LIB-21",
+            nombre_principal: "Patrones de Diseño en Software",
+            disponible_ahora: true,
+            ficha_edicion: {
+              editorial_nombre: "Alfaomega",
+              correo_editorial: "catalogos@alfaomega.com",
+              turno_consulta: "Lun/Mie 17:00"
+            },
+            metricas_ejemplar: {
+              total_paginas: 410,
+              ejemplares_copia: 5
+            }
+          },
+          {
+            id_registro: "LIB-22",
+            nombre_principal: "Algoritmos y Estructuras de Datos",
+            disponible_ahora: true,
+            ficha_edicion: undefined,
+            metricas_ejemplar: {
+              total_paginas: 520,
+              ejemplares_copia: 3
+            }
+          },
+          {
+            id_registro: "LIB-23",
+            nombre_principal: "Bases de Datos Relacionales",
+            disponible_ahora: false,
+            ficha_edicion: {
+              editorial_nombre: "McGraw Hill",
+              correo_editorial: "soporte@mcgraw.com",
+              turno_consulta: "Viernes 11:00"
+            },
+            metricas_ejemplar: {
+              total_paginas: 360,
+              ejemplares_copia: 2
+            }
+          }
+        ]
+      }
+    };
+
+    const enunciadosGrupo1a4 = {
+      1: "Escribe la ruta desde coleccion_items para obtener id_registro del primer elemento.",
+      2: "Escribe la ruta desde coleccion_items para obtener nombre_principal del tercer elemento.",
+      3: "Escribe la ruta desde coleccion_items para obtener el primer valor del objeto secundario del primer elemento.",
+      4: "Escribe la ruta desde coleccion_items para obtener el segundo valor numérico del segundo elemento."
+    };
+
+    const enunciadosGrupo5o6 = {
+      5: "Escribe la expresión desde coleccion_items que valide si existe el objeto secundario del segundo elemento: si existe devuelve su primer valor; si NO existe, devuelve exactamente \"No asignado\".",
+      6: "Escribe la expresión desde coleccion_items que valide si existe el objeto secundario del tercer elemento: si existe devuelve su segundo valor; si NO existe, devuelve exactamente \"Sin dato\"."
+    };
+
+    // Gestión del <dialog> nativo y nombre completo en localStorage
+    const dialogoEstudiante = document.getElementById("dialogo-estudiante");
+    const formEstudiante = document.getElementById("form-estudiante");
+    const inputNombreCompleto = document.getElementById("input-nombre-completo");
+    const nombreEstudianteVisible = document.getElementById("nombre-estudiante-visible");
+
+    let nombreGuardado = (localStorage.getItem(CLAVE_NOMBRE_ESTUDIANTE) || "").trim();
+
+    if (nombreGuardado) {
+      nombreEstudianteVisible.textContent = nombreGuardado;
+    } else {
+      dialogoEstudiante.showModal();
+    }
+
+    dialogoEstudiante.addEventListener("cancel", (e) => {
+      if (!nombreGuardado) {
+        e.preventDefault();
+      }
+    });
+
+    formEstudiante.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const limpio = inputNombreCompleto.value.trim();
+      if (!limpio) {
+        inputNombreCompleto.focus();
+        return;
+      }
+      nombreGuardado = limpio;
+      localStorage.setItem(CLAVE_NOMBRE_ESTUDIANTE, nombreGuardado);
+      nombreEstudianteVisible.textContent = nombreGuardado;
+      dialogoEstudiante.close();
+    });
+
+    // Recuperar o generar y guardar en localStorage el dominio y los 2 retos
+    let asignacionGuardada = null;
+    try {
+      const raw = localStorage.getItem(CLAVE_ASIGNACION_PRACTICA);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          Object.prototype.hasOwnProperty.call(catalogosDisponibles, parsed.dominio) &&
+          Number.isInteger(parsed.retoGrupo1a4) &&
+          parsed.retoGrupo1a4 >= 1 &&
+          parsed.retoGrupo1a4 <= 4 &&
+          Number.isInteger(parsed.retoGrupo5o6) &&
+          parsed.retoGrupo5o6 >= 5 &&
+          parsed.retoGrupo5o6 <= 6
+        ) {
+          asignacionGuardada = parsed;
+        }
+      }
+    } catch (_) {
+      asignacionGuardada = null;
+    }
+
+    if (!asignacionGuardada) {
+      const clavesCatalogo = Object.keys(catalogosDisponibles);
+      const indiceCatalogoAzar = Math.floor(Math.random() * clavesCatalogo.length);
+      const dominioElegido = clavesCatalogo[indiceCatalogoAzar];
+
+      asignacionGuardada = {
+        dominio: dominioElegido,
+        retoGrupo1a4: Math.floor(Math.random() * 4) + 1,
+        retoGrupo5o6: Math.floor(Math.random() * 2) + 5
+      };
+
+      localStorage.setItem(
+        CLAVE_ASIGNACION_PRACTICA,
+        JSON.stringify(asignacionGuardada)
+      );
+    }
+
+    const catalogoElegido = catalogosDisponibles[asignacionGuardada.dominio];
+    const retoGrupo1a4 = asignacionGuardada.retoGrupo1a4;
+    const retoGrupo5o6 = asignacionGuardada.retoGrupo5o6;
+
+    // Objeto principal `resultado` para esta ejecución
+    const resultado = {
+      version_api: "1.0",
+      dominio_activo: catalogoElegido.dominio,
+      total_registros: catalogoElegido.coleccion_items.length,
+      coleccion_items: catalogoElegido.coleccion_items
+    };
+
+    const textoRetoA = enunciadosGrupo1a4[retoGrupo1a4];
+    const textoRetoB = enunciadosGrupo5o6[retoGrupo5o6];
+
+    // Renderizado de tarjetas y consignas en HTML
+    document.getElementById("titulo-dominio").textContent = catalogoElegido.titulo_pantalla;
+    document.getElementById("descripcion-dominio").innerHTML = `
+      ${catalogoElegido.subtitulo_pantalla}<br />
+      <strong>Consigna A (#${retoGrupo1a4}):</strong> ${textoRetoA}<br />
+      <strong>Consigna B (#${retoGrupo5o6}):</strong> ${textoRetoB}
+    `;
+
+    const contenedor = document.getElementById("contenedor-tarjetas");
+
+    for (const item of resultado.coleccion_items) {
+      const estadoTexto = item.disponible_ahora ? "Disponible" : "No disponible";
+
+      const subObjetoSecundario =
+        item.ficha_medica || item.ficha_proveedor || item.ficha_edicion;
+      const subObjetoNumerico =
+        item.medidas_generales || item.especificaciones_prenda || item.metricas_ejemplar;
+
+      const valoresSecundarios = subObjetoSecundario
+        ? Object.values(subObjetoSecundario)
+        : ["Sin ficha asignada", "Sin dato secundario", "Sin horario/turno"];
+
+      const valoresNumericos = Object.values(subObjetoNumerico);
+
+      contenedor.innerHTML += `
+        <article class="card">
+          <div class="card-header">
+            <span class="codigo-item">${item.id_registro}</span>
+            <span class="etiqueta">${estadoTexto}</span>
+          </div>
+          <h2 class="titulo-item">${item.nombre_principal}</h2>
+          <div class="caja-datos">
+            <p><strong>Dato 1:</strong> ${valoresSecundarios[0]}</p>
+            <p><strong>Dato 2:</strong> ${valoresSecundarios[2]}</p>
+          </div>
+          <div class="caja-datos">
+            <p><strong>Métrica A:</strong> ${valoresNumericos[0]}</p>
+            <p><strong>Métrica B:</strong> ${valoresNumericos[1]}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    // Viewer del objeto `resultado` (preservando claves undefined visibles)
+    const visorObjeto = document.getElementById("visor-objeto");
+    const jsonSeguro = JSON.stringify(
+      resultado,
+      (_, valor) => (valor === undefined ? "__UNDEFINED__" : valor),
+      2
+    ).replace(/"__UNDEFINED__"/g, "undefined");
+
+    visorObjeto.textContent = `const resultado = ${jsonSeguro};`;
+
+    console.info(
+      `[PRÁCTICA] Dominio: ${resultado.dominio_activo}\n` +
+      `  - Reto #${retoGrupo1a4}: ${textoRetoA}\n` +
+      `  - Reto #${retoGrupo5o6}: ${textoRetoB}`
+    );
+  </script>
+
+  <script>
+    // =========================================================================
+    // NO TOCAR: Validación automática de rutas iniciadas en coleccion_items
+    // =========================================================================
+    (function evaluarRutasDesdeColeccion() {
+      const coleccionItems = resultado.coleccion_items;
+
+      function obtenerSubObjetoSecundario(elemento) {
+        return (
+          elemento.ficha_medica ||
+          elemento.ficha_proveedor ||
+          elemento.ficha_edicion
+        );
+      }
+
+      function obtenerSubObjetoNumerico(elemento) {
+        return (
+          elemento.medidas_generales ||
+          elemento.especificaciones_prenda ||
+          elemento.metricas_ejemplar
+        );
+      }
+
+      function calcularEsperadoGrupo1a4(numeroReto) {
+        if (numeroReto === 1) {
+          return coleccionItems[0].id_registro;
+        }
+        if (numeroReto === 2) {
+          return coleccionItems[2].nombre_principal;
+        }
+        if (numeroReto === 3) {
+          return Object.values(obtenerSubObjetoSecundario(coleccionItems[0]))[0];
+        }
+        return Object.values(obtenerSubObjetoNumerico(coleccionItems[1]))[1];
+      }
+
+      function calcularEsperadoGrupo5o6(numeroReto) {
+        if (numeroReto === 5) {
+          const subSegundo = obtenerSubObjetoSecundario(coleccionItems[1]);
+          return subSegundo ? Object.values(subSegundo)[0] : "No asignado";
+        }
+        const subTercero = obtenerSubObjetoSecundario(coleccionItems[2]);
+        return subTercero ? Object.values(subTercero)[1] : "Sin dato";
+      }
+
+      function normalizarRuta(texto) {
+        return texto.trim().replace(/\s+/g, " ");
+      }
+
+      function validarRuta(textoIngresado, valorEsperado) {
+        const ruta = normalizarRuta(textoIngresado);
+
+        if (!ruta) {
+          return { esCorrecta: false, motivo: "Ingresa una ruta iniciando en coleccion_items" };
+        }
+
+        if (!ruta.startsWith("coleccion_items")) {
+          return { esCorrecta: false, motivo: "La ruta debe iniciar con coleccion_items" };
+        }
+
+        if (/[=;]|(?<![=!<>])=(?!=)/.test(ruta)) {
+          return { esCorrecta: false, motivo: "Escribe solo la expresión de acceso, sin asignaciones" };
+        }
+
+        try {
+          const evaluar = new Function(
+            "coleccion_items",
+            `"use strict"; return (${ruta});`
+          );
+          const valorObtenido = evaluar(coleccionItems);
+
+          if (valorObtenido !== valorEsperado) {
+            return {
+              esCorrecta: false,
+              motivo: `La ruta devolvió ${JSON.stringify(valorObtenido)} en lugar del valor esperado`
+            };
+          }
+
+          return { esCorrecta: true, motivo: "Ruta correcta" };
+        } catch (err) {
+          return { esCorrecta: false, motivo: "Sintaxis inválida en la ruta" };
+        }
+      }
+
+      const esperadoPrimera = calcularEsperadoGrupo1a4(retoGrupo1a4);
+      const esperadoSegunda = calcularEsperadoGrupo5o6(retoGrupo5o6);
+
+      const definicionRetos = [
+        {
+          idInput: "ruta-reto-a",
+          idBadge: "estado-reto-a",
+          idMotivo: "motivo-reto-a",
+          etiquetaVisual: `Captura A (Reto #${retoGrupo1a4})`,
+          enunciado: textoRetoA,
+          valorEsperado: esperadoPrimera,
+          placeholder: "Ej. coleccion_items[0].id_registro"
+        },
+        {
+          idInput: "ruta-reto-b",
+          idBadge: "estado-reto-b",
+          idMotivo: "motivo-reto-b",
+          etiquetaVisual: `Captura B (Reto #${retoGrupo5o6})`,
+          enunciado: textoRetoB,
+          valorEsperado: esperadoSegunda,
+          placeholder: "Ej. coleccion_items[1].ficha_medica ? coleccion_items[1].ficha_medica.vacuna_principal : \"No asignado\""
+        }
+      ];
+
+      const listaSalida = document.getElementById("salida-capturas");
+      listaSalida.innerHTML = "";
+
+      for (const reto of definicionRetos) {
+        listaSalida.innerHTML += `
+          <li class="fila-resultado">
+            <div class="cabecera-fila">
+              <div class="detalle-reto">
+                <strong>${reto.etiquetaVisual}</strong>
+                <span class="enunciado-texto">${reto.enunciado}</span>
+                <span id="${reto.idMotivo}" class="motivo-texto"></span>
+              </div>
+              <span id="${reto.idBadge}" class="estado-err">Incorrecto</span>
+            </div>
+            <input
+              type="text"
+              id="${reto.idInput}"
+              class="campo-ruta"
+              placeholder="${reto.placeholder}"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </li>
+        `;
+      }
+
+      function actualizarFila(reto) {
+        const inputEl = document.getElementById(reto.idInput);
+        const badgeEl = document.getElementById(reto.idBadge);
+        const motivoEl = document.getElementById(reto.idMotivo);
+
+        const { esCorrecta, motivo } = validarRuta(inputEl.value, reto.valorEsperado);
+
+        badgeEl.textContent = esCorrecta ? "Correcto" : "Incorrecto";
+        badgeEl.className = esCorrecta ? "estado-ok" : "estado-err";
+        motivoEl.textContent = motivo;
+      }
+
+      for (const reto of definicionRetos) {
+        const inputEl = document.getElementById(reto.idInput);
+        inputEl.addEventListener("input", () => actualizarFila(reto));
+        actualizarFila(reto);
+      }
+    })();
+  </script>
+</body>
+</html>
